@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Taurus Gym - Sistema de Gestión Administrativa</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg-dark:#0d0e1a;
+  --bg-darker:#08080f;
+  --card-bg:rgba(20,21,36,0.88);
+  --red:#e2231a;
+  --red-hover:#ff3b2e;
+  --white:#f4f4f6;
+  --muted:#9a9ba8;
+  --border:rgba(255,255,255,0.1);
+  --success:#22c55e;
+  --warning:#eab308;
+  --overlay-gradient:linear-gradient(rgba(8,8,15,0.88), rgba(13,14,26,0.93));
+}
+body.light-mode{
+  --bg-dark:#f1f3f7;
+  --bg-darker:#ffffff;
+  --card-bg:#ffffff;
+  --white:#1a1b2e;
+  --muted:#5a5c70;
+  --border:rgba(20,21,40,0.18);
+  --overlay-gradient:linear-gradient(rgba(255,255,255,0.94), rgba(241,243,247,0.97));
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',Arial,sans-serif;}
+body{
+  min-height:100vh;
+  color:var(--white);
+  background:
+    var(--overlay-gradient),
+    url('data:image/jpeg;base64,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') center center / 480px no-repeat,
+    var(--bg-dark);
+  display:flex;
+}
+aside{
+  width:250px; background:var(--bg-darker); border-right:1px solid var(--border);
+  padding:1.8rem 1.2rem; display:flex; flex-direction:column; position:fixed; height:100vh;
+}
+.logo-box{display:flex;align-items:center;gap:.7rem;margin-bottom:2rem;padding-bottom:1rem;border-bottom:1px solid var(--border);}
+.logo-icon{width:34px;height:34px;background:var(--red);border-radius:6px;display:flex;align-items:center;justify-content:center;font-weight:800;}
+.logo-text{font-weight:700;letter-spacing:.06em;font-size:1.1rem;}
+.logo-sub{font-size:.65rem;color:var(--muted);letter-spacing:.1em;}
+nav{display:flex;flex-direction:column;gap:.4rem;}
+.nav-btn{background:none;border:none;color:var(--muted);padding:.7rem .9rem;text-align:left;font-size:.92rem;font-weight:500;border-radius:6px;cursor:pointer;}
+.nav-btn:hover,.nav-btn.active{color:var(--white);background:rgba(226,35,26,0.15);}
+.nav-btn.active{border-left:3px solid var(--red);}
+main{margin-left:250px;flex-grow:1;padding:2.2rem;max-width:1300px;}
+header{margin-bottom:1.6rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.6rem;}
+h1{font-size:1.6rem;font-weight:700;}
+#status{font-size:.8rem;padding:.3rem .8rem;border-radius:20px;background:rgba(255,255,255,0.06);}
+.view{display:none;}
+.view.active{display:block;animation:fade .3s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.2rem;margin-bottom:2rem;}
+.kpi-card{background:var(--card-bg);border:1.5px solid var(--border);border-radius:10px;padding:1.3rem;backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.12);}
+.kpi-label{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+.kpi-value{font-size:1.6rem;font-weight:700;margin-top:.3rem;}
+.card{background:var(--card-bg);border:1.5px solid var(--border);border-radius:10px;padding:1.5rem;margin-bottom:1.6rem;backdrop-filter:blur(4px);box-shadow:0 2px 10px rgba(0,0,0,0.12);}
+.card-title{font-weight:600;margin-bottom:1.1rem;font-size:1.05rem;}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:1rem;}
+label{font-size:.8rem;font-weight:600;display:block;margin-bottom:.3rem;color:var(--muted);}
+input,select{width:100%;padding:.55rem .7rem;border:1px solid var(--border);border-radius:6px;font-size:.9rem;background:rgba(255,255,255,0.04);color:var(--white);outline:none;}
+input:focus,select:focus{border-color:var(--red);}
+select option{background:#1a1b2e;color:#f4f4f6;}
+body.light-mode select option{background:#ffffff;color:#1a1b2e;}
+body.light-mode .logo-icon{color:#fff;}
+#theme-toggle{background:rgba(255,255,255,0.08);border:1px solid var(--border);color:var(--white);padding:.4rem .7rem;border-radius:20px;cursor:pointer;font-size:.85rem;}
+#theme-toggle:hover{background:rgba(255,255,255,0.15);}
+.btn{background:var(--red);color:#fff;border:none;padding:.6rem 1.2rem;border-radius:6px;cursor:pointer;font-weight:600;font-size:.88rem;}
+.btn:hover{background:var(--red-hover);}
+.btn-muted{background:rgba(255,255,255,0.08);}
+.btn-sm{padding:.3rem .65rem;font-size:.78rem;}
+.toggle-group{display:flex;border:1px solid var(--border);border-radius:6px;overflow:hidden;}
+.toggle-btn{flex:1;background:rgba(255,255,255,0.04);color:var(--muted);border:none;padding:.55rem .7rem;font-size:.9rem;cursor:pointer;border-right:1px solid var(--border);}
+.toggle-btn:last-child{border-right:none;}
+.toggle-btn.active{background:var(--red);color:#fff;font-weight:600;}
+.toggle-btn:hover:not(.active){background:rgba(255,255,255,0.08);}
+table{width:100%;border-collapse:collapse;font-size:.87rem;}
+th{background:rgba(255,255,255,0.05);text-align:left;padding:.7rem;border-bottom:2px solid var(--border);color:var(--muted);font-weight:600;}
+td{padding:.6rem .7rem;border-bottom:1px solid var(--border);}
+tr:hover td{background:rgba(255,255,255,0.03);}
+.badge{display:inline-block;padding:.2rem .55rem;border-radius:4px;font-size:.76rem;font-weight:600;}
+.badge-mensual{background:rgba(59,130,246,.18);color:#93c5fd;}
+.badge-diario{background:rgba(234,179,8,.18);color:#fde68a;}
+.badge-ordenado{background:rgba(34,197,94,.18);color:#86efac;}
+.badge-desordenado{background:rgba(226,35,26,.18);color:#fca5a5;}
+.badge-reserva{background:rgba(226,35,26,.25);color:#fca5a5;}
+.badge-ok{background:rgba(34,197,94,.18);color:#86efac;}
+.table-container{overflow-x:auto;}
+.alert-box{background:rgba(234,179,8,.1);border-left:4px solid var(--warning);padding:1rem;border-radius:0 6px 6px 0;margin-bottom:1.4rem;display:none;}
+.alert-box.visible{display:block;}
+.alert-title{font-weight:600;color:#fde68a;margin-bottom:.25rem;font-size:.92rem;}
+.alert-desc{font-size:.86rem;color:#fef3c7;}
+.sms-template{background:rgba(0,0,0,.3);border:1px solid rgba(234,179,8,.3);padding:.7rem;border-radius:6px;margin-top:.5rem;font-family:monospace;font-size:.8rem;color:#fef9c3;}
+</style>
+</head>
+<body>
+<aside>
+  <div class="logo-box">
+    <div class="logo-icon">T</div>
+    <div>
+      <div class="logo-text">TAURUS GYM</div>
+      <div class="logo-sub">PORTOVIEJO</div>
+    </div>
+  </div>
+  <nav>
+    <button class="nav-btn active" onclick="switchView('dashboard')">Panel General</button>
+    <button class="nav-btn" onclick="switchView('clientes')">Clientes</button>
+    <button class="nav-btn" onclick="switchView('proveedores')">Proveedores</button>
+    <button class="nav-btn" onclick="switchView('productos')">Productos / Inventario</button>
+    <button class="nav-btn" onclick="switchView('ventas')">Ventas</button>
+    <button class="nav-btn" onclick="switchView('pagos')">Pagos / Suscripciones</button>
+  </nav>
+</aside>
+<main>
+  <header>
+    <h1 id="view-title">Panel General</h1>
+    <div style="display:flex;align-items:center;gap:.6rem;">
+      <button id="report-btn" class="btn btn-sm" onclick="openReportModal()">🖨️ Generar Reporte</button>
+      <button id="theme-toggle" onclick="toggleTheme()">🌙 Modo Noche</button>
+      <span id="status">Conectando con Supabase...</span>
+    </div>
+  </header>
+
+  <!-- MODAL DE REPORTE -->
+  <div id="report-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;align-items:center;justify-content:center;">
+    <div style="background:var(--bg-darker);border:1px solid var(--border);border-radius:10px;padding:1.8rem;max-width:480px;width:90%;">
+      <h3 style="margin-bottom:1rem;">Generar Reporte</h3>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:1.2rem;">Incluye clientes, productos, ventas y pagos. Elige el formato:</p>
+      <div style="display:flex;flex-direction:column;gap:.7rem;">
+        <button class="btn" onclick="exportReport('pdf')">📄 Descargar como PDF</button>
+        <button class="btn" onclick="exportReport('word')">📝 Descargar como Word (.doc)</button>
+        <button class="btn" onclick="exportReport('excel')">📊 Descargar como Excel (.xlsx)</button>
+        <button class="btn" onclick="exportReport('image')">🖼️ Descargar como Imagen (PNG)</button>
+      </div>
+      <button class="btn btn-muted" style="margin-top:1.2rem;width:100%;" onclick="closeReportModal()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- CONTENEDOR OCULTO DEL REPORTE (para exportar) -->
+  <div id="report-content" style="display:none;"></div>
+
+  <div id="stock-alert" class="alert-box">
+    <div class="alert-title">Alerta de Reserva de Inventario</div>
+    <div class="alert-desc" id="stock-alert-text"></div>
+    <div class="sms-template" id="sms-template-text"></div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <section id="view-dashboard" class="view active">
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Clientes</div><div class="kpi-value" id="kpi-clientes">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Productos en Catálogo</div><div class="kpi-value" id="kpi-productos">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Proveedores</div><div class="kpi-value" id="kpi-proveedores">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Total Vendido</div><div class="kpi-value" id="kpi-ventas">$0.00</div></div>
+    </div>
+
+    <div id="sub-alert" class="alert-box" style="border-left-color:var(--red);background:rgba(226,35,26,.1);">
+      <div class="alert-title" style="color:#fca5a5;">⏰ Suscripciones por Vencer / Vencidas</div>
+      <div id="sub-alert-list" style="font-size:.86rem;margin-top:.4rem;"></div>
+    </div>
+
+    <div class="kpi-grid" style="margin-top:1.6rem;">
+      <div class="kpi-card"><div class="kpi-label">Ventas de Hoy</div><div class="kpi-value" id="kpi-ventas-hoy">$0.00</div></div>
+      <div class="kpi-card"><div class="kpi-label">Clientes Nuevos (este mes)</div><div class="kpi-value" id="kpi-clientes-mes">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Producto Más Vendido</div><div class="kpi-value" id="kpi-producto-top" style="font-size:1.05rem;">—</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ventas por Producto (Histórico)</div>
+      <div class="table-container"><table>
+        <thead><tr><th>Producto</th><th>Unidades Vendidas</th><th>Total Generado</th></tr></thead>
+        <tbody id="table-ranking-productos"></tbody>
+      </table></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Últimos Clientes Registrados</div>
+      <div class="table-container"><table>
+        <thead><tr><th>Cédula</th><th>Cliente</th><th>Tipo</th><th>Comportamiento</th><th>Inscripción</th></tr></thead>
+        <tbody id="dash-table-clientes"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section id="view-clientes" class="view">
+    <div class="card">
+      <div class="card-title" id="cli-form-title">Registrar Cliente</div>
+      <form id="form-cliente">
+        <input type="hidden" id="cli-id">
+        <div class="form-row">
+          <div><label>Cédula</label><input id="cli-cedula" required maxlength="10" placeholder="131xxxxxxx"></div>
+          <div><label>Nombres</label><input id="cli-nombres" required></div>
+          <div><label>Apellidos</label><input id="cli-apellidos" required></div>
+        </div>
+        <div class="form-row">
+          <div><label>Tipo de Cliente</label>
+            <input type="hidden" id="cli-tipo" value="mensual">
+            <div class="toggle-group">
+              <button type="button" class="toggle-btn active" data-target="cli-tipo" data-value="mensual" onclick="setToggle(this)">Mensual</button>
+              <button type="button" class="toggle-btn" data-target="cli-tipo" data-value="diario" onclick="setToggle(this)">Diario</button>
+            </div>
+          </div>
+          <div><label>Comportamiento</label>
+            <input type="hidden" id="cli-comportamiento" value="ordenado">
+            <div class="toggle-group">
+              <button type="button" class="toggle-btn active" data-target="cli-comportamiento" data-value="ordenado" onclick="setToggle(this)">Ordenado</button>
+              <button type="button" class="toggle-btn" data-target="cli-comportamiento" data-value="desordenado" onclick="setToggle(this)">Desordenado</button>
+            </div>
+          </div>
+          <div style="display:flex;align-items:flex-end;gap:.5rem;">
+            <button type="submit" class="btn">Guardar</button>
+            <button type="button" class="btn btn-muted" onclick="resetClienteForm()">Cancelar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-title">Base de Datos de Clientes</div>
+      <div class="table-container"><table>
+        <thead><tr><th>Cédula</th><th>Apellidos y Nombres</th><th>Tipo</th><th>Comportamiento</th><th>Inscripción</th><th>Acciones</th></tr></thead>
+        <tbody id="table-clientes"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- PROVEEDORES -->
+  <section id="view-proveedores" class="view">
+    <div class="card">
+      <div class="card-title" id="prov-form-title">Registrar Proveedor</div>
+      <form id="form-proveedor">
+        <input type="hidden" id="prov-id">
+        <div class="form-row">
+          <div><label>Nombre de Empresa</label><input id="prov-nombre" required></div>
+          <div><label>Teléfono</label><input id="prov-telefono" required></div>
+          <div><label>Correo</label><input id="prov-correo" type="email" required></div>
+        </div>
+        <button type="submit" class="btn">Guardar</button>
+        <button type="button" class="btn btn-muted" onclick="resetProveedorForm()">Cancelar</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-title">Proveedores / Distribuidores</div>
+      <div class="table-container"><table>
+        <thead><tr><th>Empresa</th><th>Teléfono</th><th>Correo</th><th>Acciones</th></tr></thead>
+        <tbody id="table-proveedores"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- PRODUCTOS -->
+  <section id="view-productos" class="view">
+    <div class="card">
+      <div class="card-title" id="prod-form-title">Registrar Producto</div>
+      <form id="form-producto">
+        <input type="hidden" id="prod-id">
+        <div class="form-row">
+          <div><label>Nombre del Producto</label><input id="prod-nombre" required></div>
+          <div><label>Tipo</label>
+            <select id="prod-tipo">
+              <option value="bebidas">Bebidas</option>
+              <option value="snacks">Snacks</option>
+              <option value="suplementos">Suplementos</option>
+              <option value="accesorios">Accesorios</option>
+            </select>
+          </div>
+          <div><label>Precio ($)</label><input id="prod-precio" type="number" step="0.01" required></div>
+        </div>
+        <div class="form-row">
+          <div><label>Cantidad en Stock</label><input id="prod-cantidad" type="number" required></div>
+          <div><label>Nivel de Reserva (mínimo)</label><input id="prod-reserva" type="number" required></div>
+          <div><label>Proveedor</label><select id="prod-proveedor"></select></div>
+        </div>
+        <button type="submit" class="btn">Guardar</button>
+        <button type="button" class="btn btn-muted" onclick="resetProductoForm()">Cancelar</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-title">Control de Stock</div>
+      <div class="table-container"><table>
+        <thead><tr><th>Producto</th><th>Tipo</th><th>Precio</th><th>Stock</th><th>Reserva</th><th>Proveedor</th><th>Acciones</th></tr></thead>
+        <tbody id="table-productos"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- VENTAS -->
+  <section id="view-ventas" class="view">
+    <div class="card">
+      <div class="card-title">Registrar Venta</div>
+      <form id="form-venta">
+        <div class="form-row">
+          <div><label>Cliente</label><select id="ven-cliente"></select></div>
+          <div><label>Producto</label><select id="ven-producto" onchange="updatePrecioVenta()"></select></div>
+          <div><label>Precio Unitario</label><input id="ven-precio" readonly></div>
+          <div><label>Cantidad</label><input id="ven-cantidad" type="number" min="1" value="1" required></div>
+        </div>
+        <button type="submit" class="btn">Procesar Venta</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-title">Historial de Ventas</div>
+      <div class="table-container"><table>
+        <thead><tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Cant.</th><th>Total</th><th>Estado Stock</th></tr></thead>
+        <tbody id="table-ventas"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <!-- PAGOS -->
+  <section id="view-pagos" class="view">
+    <div class="card">
+      <div class="card-title">Registrar Pago / Suscripción</div>
+      <form id="form-pago">
+        <div class="form-row">
+          <div><label>Cliente</label><select id="pago-cliente"></select></div>
+          <div><label>Monto ($)</label><input id="pago-monto" type="number" step="0.01" required></div>
+          <div><label>Inicio Mensualidad</label><input id="pago-inicio" type="date" required></div>
+          <div><label>Fin Mensualidad</label><input id="pago-fin" type="date" required></div>
+        </div>
+        <button type="submit" class="btn">Registrar Pago</button>
+      </form>
+    </div>
+    <div class="card">
+      <div class="card-title">Historial de Pagos</div>
+      <div class="table-container"><table>
+        <thead><tr><th>Cliente</th><th>Monto</th><th>Inicio</th><th>Fin</th></tr></thead>
+        <tbody id="table-pagos"></tbody>
+      </table></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ===================== CONFIGURACIÓN SUPABASE =====================
+Reemplaza con la URL y la clave anónima de tu proyecto Supabase.
+
+Esquema de tablas (según tu Diseño_de_base_de_datos.xlsx):
+
+create table clientes (
+  id_cliente bigint generated always as identity primary key,
+  cedula text, apellidos text, nombres text,
+  tipo_cliente text, comportamiento text,
+  fecha_inscripcion timestamptz default now()
+);
+create table proveedores (
+  id_proveedor bigint generated always as identity primary key,
+  nombre_empresa text, telefono text, correo text
+);
+create table productos (
+  id_producto bigint generated always as identity primary key,
+  nombre_producto text, tipo_producto text,
+  precio numeric, cantidad int, reserva int,
+  id_proveedor bigint references proveedores(id_proveedor)
+);
+create table pagos (
+  id_pago bigint generated always as identity primary key,
+  monto numeric, fecha_inicio_mensual date, fecha_fin_mensual date,
+  id_cliente bigint references clientes(id_cliente)
+);
+create table ventas (
+  id_venta bigint generated always as identity primary key,
+  fecha_venta timestamptz default now(), total numeric,
+  id_cliente bigint references clientes(id_cliente)
+);
+create table registros (
+  id_registro bigint generated always as identity primary key,
+  cantidad int, subtotal numeric,
+  id_producto bigint references productos(id_producto),
+  id_pago bigint references pagos(id_pago),
+  id_venta bigint references ventas(id_venta)
+);
+*/
+const SUPABASE_URL = "https://giuaujmnmedjehmfsvah.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdpdWF1am1ubWVkamVobWZzdmFoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1MjQ2ODEsImV4cCI6MjA5ODEwMDY4MX0.QeJ1q3W_4bP3yzPnWpFNvkJglyAu1N_HulM2BDaezkA";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let clientes=[], proveedores=[], productos=[], ventas=[], pagos=[], registros=[];
+
+async function init(){
+  setStatus("Conectando con Supabase...");
+  try{
+    const [c,p,pr,v,pg,r] = await Promise.all([
+      sb.from('clientes').select('*').order('id_cliente'),
+      sb.from('productos').select('*').order('id_producto'),
+      sb.from('proveedores').select('*').order('id_proveedor'),
+      sb.from('ventas').select('*').order('id_venta'),
+      sb.from('pagos').select('*').order('id_pago'),
+      sb.from('registros').select('*')
+    ]);
+    for(const res of [c,p,pr,v,pg,r]) if(res.error) throw res.error;
+    clientes=c.data; productos=p.data; proveedores=pr.data; ventas=v.data; pagos=pg.data; registros=r.data;
+    setStatus("✓ Conectado — sin pérdida de datos", true);
+    renderAll();
+    checkSubscriptionNotifications();
+  }catch(err){
+    setStatus("⚠ Error de conexión: "+err.message, false);
+  }
+}
+
+// ---- NOTIFICACIONES DEL NAVEGADOR (suscripciones por vencer) ----
+function checkSubscriptionNotifications(){
+  if(!("Notification" in window)) return;
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const margenMs = 3 * 24 * 60 * 60 * 1000;
+  const avisos = pagos.filter(p => {
+    if(!p.fecha_fin_mensual) return false;
+    const fin = new Date(p.fecha_fin_mensual);
+    return (fin - hoy) <= margenMs;
+  });
+  if(avisos.length === 0) return;
+
+  const yaNotificado = sessionStorage.getItem('taurus-sub-notif-shown');
+  if(yaNotificado) return; // solo una vez por sesión, para no ser invasivo
+
+  const mostrar = () => {
+    new Notification("Taurus Gym — Suscripciones", {
+      body: `Tienes ${avisos.length} suscripción(es) por vencer o vencida(s). Revisa el Panel General.`,
+      icon: ''
+    });
+    sessionStorage.setItem('taurus-sub-notif-shown', '1');
+  };
+
+  if(Notification.permission === 'granted'){
+    mostrar();
+  } else if(Notification.permission !== 'denied'){
+    Notification.requestPermission().then(perm => { if(perm === 'granted') mostrar(); });
+  }
+}
+
+function setStatus(msg, ok){
+  const el = document.getElementById('status');
+  el.textContent = msg;
+  el.style.color = ok===false ? '#fca5a5' : (ok? '#86efac' : '#fde68a');
+}
+
+function switchView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  const btn = Array.from(document.querySelectorAll('.nav-btn')).find(b=>b.getAttribute('onclick').includes(name));
+  if(btn) btn.classList.add('active');
+  const titles={dashboard:'Panel General',clientes:'Clientes',proveedores:'Proveedores',productos:'Productos / Inventario',ventas:'Ventas',pagos:'Pagos / Suscripciones'};
+  document.getElementById('view-title').innerText = titles[name];
+}
+
+function renderAll(){
+  renderDashboard(); renderClientes(); renderProveedores(); renderProductos();
+  renderVentas(); renderPagos();
+  fillSelect('prod-proveedor', proveedores, 'id_proveedor', 'nombre_empresa');
+  fillSelect('ven-cliente', clientes, 'id_cliente', c=>`${c.apellidos} ${c.nombres}`);
+  fillSelect('ven-producto', productos, 'id_producto', p=>`${p.nombre_producto} (Stock: ${p.cantidad})`);
+  fillSelect('pago-cliente', clientes, 'id_cliente', c=>`${c.apellidos} ${c.nombres}`);
+  updatePrecioVenta();
+}
+
+function fillSelect(id, arr, valKey, labelFn){
+  const sel = document.getElementById(id);
+  const current = sel.value;
+  sel.innerHTML = arr.map(o=>`<option value="${o[valKey]}">${typeof labelFn==='function'?labelFn(o):o[labelFn]}</option>`).join('');
+  if(current) sel.value = current;
+}
+
+function renderDashboard(){
+  document.getElementById('kpi-clientes').innerText = clientes.length;
+  document.getElementById('kpi-productos').innerText = productos.length;
+  document.getElementById('kpi-proveedores').innerText = proveedores.length;
+  const totalVendido = ventas.reduce((s,v)=>s+Number(v.total||0),0);
+  document.getElementById('kpi-ventas').innerText = `$${totalVendido.toFixed(2)}`;
+  document.getElementById('dash-table-clientes').innerHTML = clientes.slice(-3).reverse().map(c=>`
+    <tr><td>${c.cedula}</td><td>${c.apellidos} ${c.nombres}</td>
+    <td><span class="badge badge-${c.tipo_cliente}">${c.tipo_cliente}</span></td>
+    <td><span class="badge badge-${c.comportamiento}">${c.comportamiento}</span></td>
+    <td>${fmtDate(c.fecha_inscripcion)}</td></tr>`).join('');
+
+  // --- Alertas de suscripción mensual por vencer/vencida (3 días de margen) ---
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const margenMs = 3 * 24 * 60 * 60 * 1000;
+  const proximasOVencidas = pagos.filter(p => {
+    if(!p.fecha_fin_mensual) return false;
+    const fin = new Date(p.fecha_fin_mensual);
+    return (fin - hoy) <= margenMs;
+  }).sort((a,b)=> new Date(a.fecha_fin_mensual) - new Date(b.fecha_fin_mensual));
+
+  const alertBox = document.getElementById('sub-alert');
+  if(proximasOVencidas.length === 0){
+    alertBox.classList.remove('visible');
+  } else {
+    alertBox.classList.add('visible');
+    document.getElementById('sub-alert-list').innerHTML = proximasOVencidas.map(p=>{
+      const cli = clientes.find(c=>c.id_cliente===p.id_cliente);
+      const fin = new Date(p.fecha_fin_mensual);
+      const diasRestantes = Math.ceil((fin - hoy)/(24*60*60*1000));
+      let etiqueta = diasRestantes < 0
+        ? `<span style="color:#fca5a5;font-weight:700;">VENCIDA hace ${Math.abs(diasRestantes)} día(s)</span>`
+        : diasRestantes === 0
+          ? `<span style="color:#fde68a;font-weight:700;">VENCE HOY</span>`
+          : `<span style="color:#fde68a;">vence en ${diasRestantes} día(s)</span>`;
+      return `<div style="padding:.35rem 0;border-bottom:1px solid var(--border);">
+        <strong>${cli ? cli.apellidos+' '+cli.nombres : 'Cliente #'+p.id_cliente}</strong> — ${etiqueta} (${p.fecha_fin_mensual})
+      </div>`;
+    }).join('');
+  }
+
+  // --- Ventas de hoy ---
+  const ventasHoy = ventas.filter(v => {
+    const f = new Date(v.fecha_venta);
+    return f.toDateString() === new Date().toDateString();
+  }).reduce((s,v)=>s+Number(v.total||0),0);
+  document.getElementById('kpi-ventas-hoy').innerText = `$${ventasHoy.toFixed(2)}`;
+
+  // --- Clientes nuevos este mes ---
+  const ahora = new Date();
+  const clientesMes = clientes.filter(c=>{
+    const f = new Date(c.fecha_inscripcion);
+    return f.getMonth() === ahora.getMonth() && f.getFullYear() === ahora.getFullYear();
+  }).length;
+  document.getElementById('kpi-clientes-mes').innerText = clientesMes;
+
+  // --- Ranking de productos vendidos (a partir de registros) ---
+  const ranking = {};
+  registros.filter(r => r.id_venta).forEach(r => {
+    if(!ranking[r.id_producto]) ranking[r.id_producto] = { cantidad:0, subtotal:0 };
+    ranking[r.id_producto].cantidad += Number(r.cantidad||0);
+    ranking[r.id_producto].subtotal += Number(r.subtotal||0);
+  });
+  const rankingArr = Object.entries(ranking).map(([idProd, datos]) => {
+    const prod = productos.find(p=>p.id_producto==idProd);
+    return { nombre: prod ? prod.nombre_producto : `Producto #${idProd}`, ...datos };
+  }).sort((a,b)=>b.cantidad - a.cantidad);
+
+  document.getElementById('kpi-producto-top').innerText = rankingArr.length ? rankingArr[0].nombre : '—';
+  document.getElementById('table-ranking-productos').innerHTML = rankingArr.length
+    ? rankingArr.map(r=>`<tr><td><strong>${r.nombre}</strong></td><td>${r.cantidad} u.</td><td>$${r.subtotal.toFixed(2)}</td></tr>`).join('')
+    : `<tr><td colspan="3" style="color:var(--muted);">Aún no hay ventas registradas.</td></tr>`;
+}
+
+function renderClientes(){
+  document.getElementById('table-clientes').innerHTML = clientes.map(c=>`
+    <tr><td>${c.cedula}</td><td><strong>${c.apellidos}</strong>, ${c.nombres}</td>
+    <td><span class="badge badge-${c.tipo_cliente}">${c.tipo_cliente}</span></td>
+    <td><span class="badge badge-${c.comportamiento}">${c.comportamiento}</span></td>
+    <td>${fmtDate(c.fecha_inscripcion)}</td>
+    <td><button class="btn btn-sm" onclick="editCliente(${c.id_cliente})">Editar</button>
+    <button class="btn btn-sm btn-muted" onclick="deleteRow('clientes','id_cliente',${c.id_cliente})">Eliminar</button></td></tr>`).join('');
+}
+
+function renderProveedores(){
+  document.getElementById('table-proveedores').innerHTML = proveedores.map(p=>`
+    <tr><td><strong>${p.nombre_empresa}</strong></td><td>${p.telefono}</td><td>${p.correo}</td>
+    <td><button class="btn btn-sm" onclick="editProveedor(${p.id_proveedor})">Editar</button>
+    <button class="btn btn-sm btn-muted" onclick="deleteRow('proveedores','id_proveedor',${p.id_proveedor})">Eliminar</button></td></tr>`).join('');
+}
+
+function renderProductos(){
+  document.getElementById('table-productos').innerHTML = productos.map(p=>{
+    const crit = p.cantidad <= p.reserva;
+    const prov = proveedores.find(x=>x.id_proveedor===p.id_proveedor);
+    return `<tr style="${crit?'background:rgba(226,35,26,0.08);':''}">
+      <td><strong>${p.nombre_producto}</strong></td><td>${p.tipo_producto}</td>
+      <td>$${Number(p.precio).toFixed(2)}</td>
+      <td><span class="badge ${crit?'badge-reserva':'badge-ok'}">${p.cantidad} u.</span></td>
+      <td>${p.reserva}</td><td>${prov?prov.nombre_empresa:'-'}</td>
+      <td><button class="btn btn-sm" onclick="editProducto(${p.id_producto})">Editar</button>
+      <button class="btn btn-sm btn-muted" onclick="deleteRow('productos','id_producto',${p.id_producto})">Eliminar</button></td></tr>`;
+  }).join('');
+}
+
+function renderVentas(){
+  document.getElementById('table-ventas').innerHTML = ventas.slice().reverse().map(v=>{
+    const cli = clientes.find(c=>c.id_cliente===v.id_cliente);
+    const reg = registros.find(r=>r.id_venta===v.id_venta);
+    const prod = reg ? productos.find(p=>p.id_producto===reg.id_producto) : null;
+    return `<tr><td>${fmtDate(v.fecha_venta)}</td><td>${cli?cli.apellidos+' '+cli.nombres:'-'}</td>
+      <td>${prod?prod.nombre_producto:'-'}</td><td>${reg?reg.cantidad:'-'}</td>
+      <td><strong>$${Number(v.total).toFixed(2)}</strong></td>
+      <td>${prod && prod.cantidad<=prod.reserva?'<span class="badge badge-reserva">RESERVA</span>':'<span class="badge badge-ok">Normal</span>'}</td></tr>`;
+  }).join('');
+}
+
+function renderPagos(){
+  document.getElementById('table-pagos').innerHTML = pagos.slice().reverse().map(pg=>{
+    const cli = clientes.find(c=>c.id_cliente===pg.id_cliente);
+    return `<tr><td>${cli?cli.apellidos+' '+cli.nombres:'-'}</td><td>$${Number(pg.monto).toFixed(2)}</td>
+      <td>${pg.fecha_inicio_mensual}</td><td>${pg.fecha_fin_mensual}</td></tr>`;
+  }).join('');
+}
+
+function fmtDate(d){ if(!d) return '-'; return new Date(d).toLocaleString('es-EC',{dateStyle:'short',timeStyle:'short'}); }
+
+async function deleteRow(table, pk, id){
+  if(!confirm('¿Eliminar este registro?')) return;
+  const { error } = await sb.from(table).delete().eq(pk, id);
+  if(error){ alert('Error: '+error.message); return; }
+  await init();
+}
+
+// ---- CLIENTES ----
+document.getElementById('form-cliente').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const id = document.getElementById('cli-id').value;
+  const payload = {
+    cedula: document.getElementById('cli-cedula').value,
+    nombres: document.getElementById('cli-nombres').value,
+    apellidos: document.getElementById('cli-apellidos').value,
+    tipo_cliente: document.getElementById('cli-tipo').value,
+    comportamiento: document.getElementById('cli-comportamiento').value
+  };
+  const { error } = id
+    ? await sb.from('clientes').update(payload).eq('id_cliente', id)
+    : await sb.from('clientes').insert(payload);
+  if(error){ alert('Error: '+error.message); return; }
+  resetClienteForm(); await init();
+});
+function setToggle(btn){
+  const target = btn.dataset.target;
+  document.getElementById(target).value = btn.dataset.value;
+  btn.parentElement.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function syncToggle(targetId, value){
+  document.getElementById(targetId).value = value;
+  document.querySelectorAll(`.toggle-btn[data-target="${targetId}"]`).forEach(b=>{
+    b.classList.toggle('active', b.dataset.value === value);
+  });
+}
+function editCliente(id){
+  const c = clientes.find(x=>x.id_cliente===id); if(!c) return;
+  document.getElementById('cli-id').value=c.id_cliente;
+  document.getElementById('cli-cedula').value=c.cedula;
+  document.getElementById('cli-nombres').value=c.nombres;
+  document.getElementById('cli-apellidos').value=c.apellidos;
+  syncToggle('cli-tipo', c.tipo_cliente);
+  syncToggle('cli-comportamiento', c.comportamiento);
+  document.getElementById('cli-form-title').innerText='Editar Cliente';
+}
+function resetClienteForm(){
+  document.getElementById('form-cliente').reset();
+  document.getElementById('cli-id').value='';
+  syncToggle('cli-tipo', 'mensual');
+  syncToggle('cli-comportamiento', 'ordenado');
+  document.getElementById('cli-form-title').innerText='Registrar Cliente';
+}
+
+// ---- PROVEEDORES ----
+document.getElementById('form-proveedor').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const id = document.getElementById('prov-id').value;
+  const payload = {
+    nombre_empresa: document.getElementById('prov-nombre').value,
+    telefono: document.getElementById('prov-telefono').value,
+    correo: document.getElementById('prov-correo').value
+  };
+  const { error } = id
+    ? await sb.from('proveedores').update(payload).eq('id_proveedor', id)
+    : await sb.from('proveedores').insert(payload);
+  if(error){ alert('Error: '+error.message); return; }
+  resetProveedorForm(); await init();
+});
+function editProveedor(id){
+  const p = proveedores.find(x=>x.id_proveedor===id); if(!p) return;
+  document.getElementById('prov-id').value=p.id_proveedor;
+  document.getElementById('prov-nombre').value=p.nombre_empresa;
+  document.getElementById('prov-telefono').value=p.telefono;
+  document.getElementById('prov-correo').value=p.correo;
+  document.getElementById('prov-form-title').innerText='Editar Proveedor';
+}
+function resetProveedorForm(){
+  document.getElementById('form-proveedor').reset();
+  document.getElementById('prov-id').value='';
+  document.getElementById('prov-form-title').innerText='Registrar Proveedor';
+}
+
+// ---- PRODUCTOS ----
+document.getElementById('form-producto').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const id = document.getElementById('prod-id').value;
+  const payload = {
+    nombre_producto: document.getElementById('prod-nombre').value,
+    tipo_producto: document.getElementById('prod-tipo').value,
+    precio: parseFloat(document.getElementById('prod-precio').value),
+    cantidad: parseInt(document.getElementById('prod-cantidad').value),
+    reserva: parseInt(document.getElementById('prod-reserva').value),
+    id_proveedor: document.getElementById('prod-proveedor').value || null
+  };
+  const { error } = id
+    ? await sb.from('productos').update(payload).eq('id_producto', id)
+    : await sb.from('productos').insert(payload);
+  if(error){ alert('Error: '+error.message); return; }
+  resetProductoForm(); await init();
+});
+function editProducto(id){
+  const p = productos.find(x=>x.id_producto===id); if(!p) return;
+  document.getElementById('prod-id').value=p.id_producto;
+  document.getElementById('prod-nombre').value=p.nombre_producto;
+  document.getElementById('prod-tipo').value=p.tipo_producto;
+  document.getElementById('prod-precio').value=p.precio;
+  document.getElementById('prod-cantidad').value=p.cantidad;
+  document.getElementById('prod-reserva').value=p.reserva;
+  document.getElementById('prod-proveedor').value=p.id_proveedor;
+  document.getElementById('prod-form-title').innerText='Editar Producto';
+}
+function resetProductoForm(){
+  document.getElementById('form-producto').reset();
+  document.getElementById('prod-id').value='';
+  document.getElementById('prod-form-title').innerText='Registrar Producto';
+}
+
+// ---- VENTAS (descuenta inventario y dispara alerta de reserva) ----
+function updatePrecioVenta(){
+  const id = document.getElementById('ven-producto').value;
+  const p = productos.find(x=>x.id_producto==id);
+  document.getElementById('ven-precio').value = p ? `$${Number(p.precio).toFixed(2)}` : '';
+}
+document.getElementById('form-venta').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const idCliente = document.getElementById('ven-cliente').value;
+  const idProducto = document.getElementById('ven-producto').value;
+  const cantidad = parseInt(document.getElementById('ven-cantidad').value);
+  const prod = productos.find(p=>p.id_producto==idProducto);
+  if(!prod) return;
+  if(prod.cantidad < cantidad){ alert(`Stock insuficiente de ${prod.nombre_producto}. Quedan ${prod.cantidad}.`); return; }
+
+  const total = prod.precio * cantidad;
+  const { data: ventaData, error: ventaErr } = await sb.from('ventas')
+    .insert({ total, id_cliente: idCliente }).select().single();
+  if(ventaErr){ alert('Error venta: '+ventaErr.message); return; }
+
+  const { error: regErr } = await sb.from('registros').insert({
+    cantidad, subtotal: total, id_producto: idProducto, id_venta: ventaData.id_venta
+  });
+  if(regErr){ alert('Error registro: '+regErr.message); return; }
+
+  const nuevoStock = prod.cantidad - cantidad;
+  const { error: stockErr } = await sb.from('productos')
+    .update({ cantidad: nuevoStock }).eq('id_producto', idProducto);
+  if(stockErr){ alert('Error stock: '+stockErr.message); return; }
+
+  const alertBox = document.getElementById('stock-alert');
+  if(nuevoStock <= prod.reserva){
+    alertBox.classList.add('visible');
+    document.getElementById('stock-alert-text').innerText =
+      `"${prod.nombre_producto}" entró en reserva (${nuevoStock} unidades). Contactar proveedor.`;
+    const prov = proveedores.find(x=>x.id_proveedor===prod.id_proveedor);
+    document.getElementById('sms-template-text').innerText =
+      `Hola, le saluda el equipo administrativo de Taurus Gym, se le solicita de su producto: ${prod.nombre_producto}, la misma cantidad habitual.${prov?' Telf: '+prov.telefono:''}`;
+  } else {
+    alertBox.classList.remove('visible');
+  }
+  document.getElementById('ven-cantidad').value = 1;
+  await init();
+});
+
+// ---- PAGOS ----
+document.getElementById('form-pago').addEventListener('submit', async e=>{
+  e.preventDefault();
+  const payload = {
+    id_cliente: document.getElementById('pago-cliente').value,
+    monto: parseFloat(document.getElementById('pago-monto').value),
+    fecha_inicio_mensual: document.getElementById('pago-inicio').value,
+    fecha_fin_mensual: document.getElementById('pago-fin').value
+  };
+  const { error } = await sb.from('pagos').insert(payload);
+  if(error){ alert('Error: '+error.message); return; }
+  document.getElementById('form-pago').reset();
+  await init();
+});
+
+// ---- MODO CLARO / OSCURO ----
+function toggleTheme(){
+  const isLight = document.body.classList.toggle('light-mode');
+  document.getElementById('theme-toggle').innerText = isLight ? '☀️ Modo Día' : '🌙 Modo Noche';
+  localStorage.setItem('taurus-theme', isLight ? 'light' : 'dark');
+}
+(function initTheme(){
+  if(localStorage.getItem('taurus-theme') === 'light'){
+    document.body.classList.add('light-mode');
+  }
+  window.addEventListener('DOMContentLoaded', () => {
+    const btn = document.getElementById('theme-toggle');
+    if(btn && document.body.classList.contains('light-mode')) btn.innerText = '☀️ Modo Día';
+  });
+})();
+
+// ---- REPORTES (PDF / WORD / IMAGEN) ----
+function openReportModal(){ document.getElementById('report-modal').style.display='flex'; }
+function closeReportModal(){ document.getElementById('report-modal').style.display='none'; }
+
+function buildReportHTML(){
+  const fecha = new Date().toLocaleString('es-EC',{dateStyle:'long',timeStyle:'short'});
+  const totalVendido = ventas.reduce((s,v)=>s+Number(v.total||0),0);
+  const totalCobrado = pagos.reduce((s,p)=>s+Number(p.monto||0),0);
+  return `
+  <div style="font-family:Arial,sans-serif;color:#111;background:#fff;padding:30px;width:780px;">
+    <div style="display:flex;align-items:center;gap:10px;border-bottom:3px solid #e2231a;padding-bottom:14px;margin-bottom:18px;">
+      <div style="width:36px;height:36px;background:#e2231a;border-radius:6px;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:20px;">T</div>
+      <div><div style="font-weight:800;font-size:18px;">TAURUS GYM — PORTOVIEJO</div>
+      <div style="font-size:12px;color:#666;">Reporte Administrativo General — ${fecha}</div></div>
+    </div>
+
+    <h3 style="margin:14px 0 6px;">Resumen General</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:18px;">
+      <tr><td style="padding:5px 0;">Total de clientes</td><td style="text-align:right;font-weight:700;">${clientes.length}</td></tr>
+      <tr><td style="padding:5px 0;">Total de productos en catálogo</td><td style="text-align:right;font-weight:700;">${productos.length}</td></tr>
+      <tr><td style="padding:5px 0;">Total de proveedores</td><td style="text-align:right;font-weight:700;">${proveedores.length}</td></tr>
+      <tr><td style="padding:5px 0;">Total vendido (ventas)</td><td style="text-align:right;font-weight:700;">$${totalVendido.toFixed(2)}</td></tr>
+      <tr><td style="padding:5px 0;">Total cobrado (pagos/suscripciones)</td><td style="text-align:right;font-weight:700;">$${totalCobrado.toFixed(2)}</td></tr>
+    </table>
+
+    <h3 style="margin:14px 0 6px;">Clientes</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:18px;">
+      <tr style="background:#f1f1f1;"><th style="text-align:left;padding:5px;border:1px solid #ddd;">Cédula</th><th style="text-align:left;padding:5px;border:1px solid #ddd;">Nombre</th><th style="text-align:left;padding:5px;border:1px solid #ddd;">Tipo</th><th style="text-align:left;padding:5px;border:1px solid #ddd;">Comportamiento</th></tr>
+      ${clientes.map(c=>`<tr><td style="padding:5px;border:1px solid #ddd;">${c.cedula}</td><td style="padding:5px;border:1px solid #ddd;">${c.apellidos} ${c.nombres}</td><td style="padding:5px;border:1px solid #ddd;">${c.tipo_cliente}</td><td style="padding:5px;border:1px solid #ddd;">${c.comportamiento}</td></tr>`).join('')}
+    </table>
+
+    <h3 style="margin:14px 0 6px;">Productos / Inventario</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:18px;">
+      <tr style="background:#f1f1f1;"><th style="text-align:left;padding:5px;border:1px solid #ddd;">Producto</th><th style="text-align:left;padding:5px;border:1px solid #ddd;">Tipo</th><th style="text-align:left;padding:5px;border:1px solid #ddd;">Precio</th><th style="text-align:left;padding:5px;border:1px solid #ddd;">Stock</th></tr>
+      ${productos.map(p=>`<tr><td style="padding:5px;border:1px solid #ddd;">${p.nombre_producto}</td><td style="padding:5px;border:1px solid #ddd;">${p.tipo_producto}</td><td style="padding:5px;border:1px solid #ddd;">$${Number(p.precio).toFixed(2)}</td><td style="padding:5px;border:1px solid #ddd;">${p.cantidad}</td></tr>`).join('')}
+    </table>
+
+    <h3 style="margin:14px 0 6px;">Últimas Ventas</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:12px;">
+      <tr style="background:#f1f1f1;"><th style="text-align:left;padding:5px;border:1px solid #ddd;">Fecha</th><th style="text-align:left;padding:5px;border:1px solid #ddd;">Total</th></tr>
+      ${ventas.slice(-15).reverse().map(v=>`<tr><td style="padding:5px;border:1px solid #ddd;">${fmtDate(v.fecha_venta)}</td><td style="padding:5px;border:1px solid #ddd;">$${Number(v.total).toFixed(2)}</td></tr>`).join('')}
+    </table>
+  </div>`;
+}
+
+function exportReport(type){
+  const container = document.getElementById('report-content');
+  container.innerHTML = buildReportHTML();
+  closeReportModal();
+
+  if(type === 'pdf'){
+    const w = window.open('', '_blank');
+    w.document.write(`<html><head><title>Reporte Taurus Gym</title></head><body>${container.innerHTML}</body></html>`);
+    w.document.close();
+    w.onload = () => { w.print(); };
+  }
+  else if(type === 'word'){
+    const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="utf-8"><title>Reporte</title></head><body>${container.innerHTML}</body></html>`;
+    const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `reporte-taurus-gym-${Date.now()}.doc`;
+    link.click();
+  }
+  else if(type === 'excel'){
+    const wb = XLSX.utils.book_new();
+    const wsClientes = XLSX.utils.json_to_sheet(clientes.map(c=>({
+      Cedula:c.cedula, Apellidos:c.apellidos, Nombres:c.nombres,
+      Tipo:c.tipo_cliente, Comportamiento:c.comportamiento, Inscripcion:c.fecha_inscripcion
+    })));
+    const wsProductos = XLSX.utils.json_to_sheet(productos.map(p=>({
+      Producto:p.nombre_producto, Tipo:p.tipo_producto, Precio:p.precio, Stock:p.cantidad, Reserva:p.reserva
+    })));
+    const wsVentas = XLSX.utils.json_to_sheet(ventas.map(v=>({
+      Fecha:v.fecha_venta, Total:v.total
+    })));
+    const wsPagos = XLSX.utils.json_to_sheet(pagos.map(p=>({
+      Monto:p.monto, Inicio:p.fecha_inicio_mensual, Fin:p.fecha_fin_mensual
+    })));
+    XLSX.utils.book_append_sheet(wb, wsClientes, "Clientes");
+    XLSX.utils.book_append_sheet(wb, wsProductos, "Productos");
+    XLSX.utils.book_append_sheet(wb, wsVentas, "Ventas");
+    XLSX.utils.book_append_sheet(wb, wsPagos, "Pagos");
+    XLSX.writeFile(wb, `reporte-taurus-gym-${Date.now()}.xlsx`);
+  }
+  else if(type === 'image'){
+    container.style.display = 'block';
+    container.style.position = 'fixed';
+    container.style.left = '-9999px';
+    html2canvas(container, { backgroundColor:'#ffffff', scale:2 }).then(canvas => {
+      const link = document.createElement('a');
+      link.download = `reporte-taurus-gym-${Date.now()}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      container.style.display = 'none';
+    });
+  }
+}
+
+init();
+</script>
+</body>
+</html>
